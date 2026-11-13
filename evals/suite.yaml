@@ -1,0 +1,14 @@
+version: 1
+name: saas_gold_30
+questions: gold_questions.yaml
+minimum_cases: 30
+maximum_cases: 50
+primary_metric: semantic_result_match
+secondary_metrics:
+  - execution_accuracy
+  - strict_result_match_diagnostic
+  - avg_latency_ms
+  - p95_latency_ms
+  - total_tokens
+  - estimated_cost_usd
+  - failure_taxonomy

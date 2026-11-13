@@ -1,0 +1,32 @@
+version: 1
+dataset: saas-revenue-copilot
+cases:
+  - id: s01_forecast_stream
+    prompt: Forecast MRR for the next 3 months
+    expected_event_types: [route, step, analysis, final]
+    final_status: success
+
+  - id: s02_anomaly_stream
+    prompt: Detect APAC churn anomalies between 2025-10-01 and 2026-09-30
+    expected_event_types: [route, step, analysis, final]
+    final_status: success
+
+  - id: s03_attribution_stream
+    prompt: Why did MRR drop between 2026-08-31 and 2026-09-30?
+    expected_event_types: [route, step, analysis, final]
+    final_status: success
+
+  - id: s04_text2sql_stream
+    prompt: What is the MRR as of 2026-09-30?
+    expected_event_types: [route, step, sql, rows, final]
+    final_status: success
+
+  - id: s05_multi_analysis_stream
+    prompt: Forecast MRR for the next 3 months, detect APAC churn anomalies, and explain the September MRR drop.
+    expected_event_types: [route, step, analysis, step, analysis, step, analysis, final]
+    final_status: success
+
+  - id: s06_regional_anomaly_scan_stream
+    prompt: Detect churn anomalies across all regions between 2025-10-01 and 2026-09-30.
+    expected_event_types: [route, step, analysis, final]
+    final_status: success

@@ -1,0 +1,11 @@
+question,selected_tables
+"What is the MRR as of September 2026?","[""subscriptions""]"
+"Show MRR by plan for September 2026.","[""subscriptions"", ""plans""]"
+"Which region has the highest customer churn in Q3 2026?","[""churn_events"", ""accounts""]"
+"Show the largest invoices in September 2026.","[""invoices"", ""accounts""]"
+"What payment methods were used in September 2026?","[""payments""]"
+"Which product events happened most often last month?","[""product_events""]"
+"How many accounts does each sales rep own?","[""sales_reps"", ""accounts""]"
+"Show monthly MRR and active account count for 2026.","[""subscriptions""]"
+"Which plans lost the most MRR between August and September 2026?","[""subscriptions"", ""plans""]"
+"Show churn reasons for Q3 2026.","[""churn_events""]"

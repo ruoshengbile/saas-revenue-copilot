@@ -1,0 +1,24 @@
+version: 1
+cases:
+  - id: f01_semantic_mismatch
+    prompt: What is the MRR as of 2026-09-30?
+    sql: SELECT COUNT(*) AS mrr FROM subscriptions
+    gold_sql: SELECT ROUND(SUM(mrr_amount), 2) AS mrr FROM subscriptions WHERE start_date <= '2026-09-30' AND (end_date IS NULL OR end_date > '2026-09-30')
+    expected_failure_category: semantic_mismatch
+    root_cause: The query returned a count labelled as MRR, so it executed but answered a different metric.
+    recommendation: Validate the metric formula and aggregation before execution or flag semantic mismatch in review.
+
+  - id: f02_missing_column
+    prompt: What is the MRR as of 2026-09-30?
+    tables: [subscriptions]
+    sql: SELECT nonexistent_mrr FROM subscriptions
+    expected_failure_category: sql_generation_failure
+    root_cause: The generated SQL referenced a column absent from the catalog.
+    recommendation: Use catalog column validation before execution and feed the database error into the bounded repair loop.
+
+  - id: f03_provider_failure
+    prompt: What is the MRR as of 2026-09-30?
+    provider_error: "LLM provider unavailable: simulated timeout"
+    expected_failure_category: provider_failure
+    root_cause: The planner provider failed before producing SQL.
+    recommendation: Keep provider failures separate from SQL failures, retry transient errors, and never execute fallback Gold SQL.

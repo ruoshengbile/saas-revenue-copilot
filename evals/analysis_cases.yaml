@@ -1,0 +1,74 @@
+version: 1
+dataset: saas-revenue-copilot
+cases:
+  - id: a01_apac_july_churn_spike
+    category: anomaly_detection
+    description: Detect the intentional APAC churn spike in July 2026.
+    region: APAC
+    frequency: monthly
+    start_date: '2024-10-01'
+    end_date: '2026-09-30'
+    detection_start: '2025-10-01'
+    detection_end: '2026-09-30'
+    expected:
+      status: success
+      flagged_periods: ['2026-07']
+      direction: rise
+      minimum_severity: Critical
+      baseline_overlap_periods: ['2026-07']
+      detection_points: 12
+
+  - id: a02_apac_july_daily_calendar
+    category: anomaly_data_quality
+    description: Verify July 2026 APAC daily counts include zero-churn days.
+    region: APAC
+    frequency: daily
+    start_date: '2026-07-01'
+    end_date: '2026-07-31'
+    expected:
+      data_points: 31
+      total_churn_events: 7
+      zero_churn_days: 24
+
+  - id: a03_no_single_event_false_positive
+    category: anomaly_robustness
+    description: The isolated June 2026 event should not be flagged by MAD.
+    region: APAC
+    frequency: monthly
+    start_date: '2024-10-01'
+    end_date: '2026-09-30'
+    detection_start: '2025-10-01'
+    detection_end: '2026-09-30'
+    expected:
+      flagged_periods: ['2026-07']
+      excluded_periods: ['2026-06']
+
+  - id: a04_sep_2026_mrr_drop_attribution
+    category: mrr_attribution
+    description: Attribute the August-to-September 2026 MRR drop.
+    baseline_date: '2026-08-31'
+    current_date: '2026-09-30'
+    expected:
+      status: success
+      net_delta: -30020.0
+      primary_dimension: plan
+      reconciled: true
+      root_causes:
+        plan: ['Enterprise']
+        region: ['Europe', 'North America']
+        sales_rep: ['Sales Rep 14', 'Sales Rep 09']
+
+  - id: a05_regional_churn_anomaly_scan
+    category: anomaly_scan
+    description: Scan all regions and rank the intentional APAC incident first.
+    frequency: monthly
+    start_date: '2024-10-01'
+    end_date: '2026-09-30'
+    detection_start: '2025-10-01'
+    detection_end: '2026-09-30'
+    expected:
+      status: success
+      primary_region: APAC
+      primary_period: '2026-07'
+      affected_regions: ['APAC']
+      successful_regions: 4

@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Generate deterministic evaluation dataset
+        run: python data/generate_saas_data.py
+
+      - name: Validate catalog, Gold SQL and SQL Guard
+        run: |
+          python catalog/validate_catalog.py
+          python evals/validate_gold_questions.py
+          python evals/validate_sql_guard.py
+
+      - name: Validate analysis, routing and streaming
+        run: |
+          python evals/validate_analysis_cases.py
+          python evals/validate_agent_routing.py
+          python evals/validate_streaming_cases.py
+
+      - name: Run Gold fixture evaluation
+        run: |
+          python -m evals.run_evaluation \
+            --mode fixture \
+            --baseline evals/baselines/fixture_30.json
+
+      - name: Run unit and integration tests
+        run: python -m unittest discover -s tests -q
+
+      - name: Check installed dependencies
+        run: python -m pip check

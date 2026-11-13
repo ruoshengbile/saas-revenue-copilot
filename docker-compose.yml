@@ -1,0 +1,54 @@
+services:
+  api:
+    build: .
+    command:
+      - python
+      - -m
+      - uvicorn
+      - api.app:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      DEEPSEEK_INPUT_COST_PER_MILLION: ${DEEPSEEK_INPUT_COST_PER_MILLION:-}
+      DEEPSEEK_OUTPUT_COST_PER_MILLION: ${DEEPSEEK_OUTPUT_COST_PER_MILLION:-}
+      SAAS_CHECKPOINT_DB: /app/data/checkpoints.sqlite
+      SAAS_MEMORY_DB: /app/data/memories.sqlite
+      SAAS_TRACE_PATH: /app/data/observability/traces.jsonl
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+
+  ui:
+    build: .
+    command:
+      - python
+      - -m
+      - streamlit
+      - run
+      - ui/app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --browser.gatherUsageStats=false
+    environment:
+      SAAS_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8501:8501"

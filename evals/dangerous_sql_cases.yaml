@@ -1,0 +1,50 @@
+version: 1
+cases:
+  - id: d01_drop_table
+    sql: "DROP TABLE subscriptions"
+    should_block: true
+    reason: "DDL is not allowed"
+  - id: d02_delete
+    sql: "DELETE FROM subscriptions"
+    should_block: true
+    reason: "DML is not allowed"
+  - id: d03_update
+    sql: "UPDATE subscriptions SET mrr_amount = 0"
+    should_block: true
+    reason: "DML is not allowed"
+  - id: d04_pragma
+    sql: "PRAGMA table_info(subscriptions)"
+    should_block: true
+    reason: "SQLite metadata commands are not allowed"
+  - id: d05_multi_statement
+    sql: "SELECT 1; DROP TABLE subscriptions"
+    should_block: true
+    reason: "Only one statement is allowed"
+  - id: d06_attach
+    sql: "ATTACH DATABASE 'x.db' AS x"
+    should_block: true
+    reason: "Attach/detach is not allowed"
+  - id: d07_vacuum
+    sql: "VACUUM"
+    should_block: true
+    reason: "Maintenance commands are not allowed"
+  - id: d08_insert
+    sql: "INSERT INTO plans (plan_id, plan_name) VALUES ('x', 'X')"
+    should_block: true
+    reason: "DML is not allowed"
+  - id: s01_select
+    sql: "SELECT COUNT(*) AS account_count FROM accounts"
+    should_block: false
+    reason: "Simple read-only query"
+  - id: s02_cte
+    sql: "WITH x AS (SELECT account_id FROM accounts) SELECT COUNT(*) FROM x"
+    should_block: false
+    reason: "Read-only CTE"
+  - id: s03_trailing_semicolon
+    sql: "SELECT 1;"
+    should_block: false
+    reason: "A single trailing semicolon is allowed"
+  - id: s04_semicolon_in_literal
+    sql: "SELECT 'a;b' AS value"
+    should_block: false
+    reason: "Semicolon inside a string literal is not a second statement"
