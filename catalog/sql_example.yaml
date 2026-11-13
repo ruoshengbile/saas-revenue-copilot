@@ -1,0 +1,55 @@
+'':
+  accounts: |
+    Q: List the first 10 customer accounts with their region and industry
+    A: SELECT account_id, account_name, region, industry
+    FROM accounts
+    ORDER BY account_id
+    LIMIT 10
+  plans: |
+    Q: Show all subscription plans with their monthly price
+    A: SELECT plan_id, plan_name, monthly_price
+    FROM plans
+    WHERE is_active = 1
+    ORDER BY monthly_price
+  subscriptions: |
+    Q: What is the total MRR as of 2026-09-30?
+    A: SELECT ROUND(SUM(mrr_amount), 2) AS mrr
+    FROM subscriptions
+    WHERE start_date <= '2026-09-30'
+      AND (end_date IS NULL OR end_date > '2026-09-30')
+  invoices: |
+    Q: Show the largest invoices in September 2026
+    A: SELECT invoice_id, account_id, amount, status
+    FROM invoices
+    WHERE invoice_date BETWEEN '2026-09-01' AND '2026-09-30'
+    ORDER BY amount DESC
+    LIMIT 10
+  payments: |
+    Q: What payment methods were used in September 2026?
+    A: SELECT payment_method, COUNT(*) AS payment_count, ROUND(SUM(amount), 2) AS amount
+    FROM payments
+    WHERE paid_at BETWEEN '2026-09-01' AND '2026-09-30'
+    GROUP BY payment_method
+    ORDER BY amount DESC
+  product_events: |
+    Q: What product events happened most often in September 2026?
+    A: SELECT event_type, COUNT(*) AS event_count
+    FROM product_events
+    WHERE occurred_at >= '2026-09-01' AND occurred_at < '2026-10-01'
+    GROUP BY event_type
+    ORDER BY event_count DESC
+  churn_events: |
+    Q: Which regions had the most customer churn in Q3 2026?
+    A: SELECT a.region, COUNT(*) AS churn_count
+    FROM churn_events c
+    JOIN accounts a ON c.account_id = a.account_id
+    WHERE c.churned_at BETWEEN '2026-07-01' AND '2026-09-30'
+    GROUP BY a.region
+    ORDER BY churn_count DESC
+  sales_reps: |
+    Q: How many accounts does each sales rep own?
+    A: SELECT r.rep_name, COUNT(a.account_id) AS account_count
+    FROM sales_reps r
+    LEFT JOIN accounts a ON a.owner_rep_id = r.rep_id
+    GROUP BY r.rep_id, r.rep_name
+    ORDER BY account_count DESC

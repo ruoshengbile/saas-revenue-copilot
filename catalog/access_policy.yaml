@@ -1,0 +1,21 @@
+users:
+  admin:
+    is_admin: true
+    can_manage_memory: true
+    allowed_tables: ["*"]
+
+  apac_analyst:
+    allowed_sources:
+      - saas_sqlite
+    allowed_tables:
+      - accounts
+      - plans
+      - subscriptions
+      - churn_events
+      - sales_reps
+    denied_columns:
+      accounts:
+        - account_name
+    allowed_regions:
+      - APAC
+    can_manage_memory: true

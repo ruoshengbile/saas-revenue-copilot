@@ -1,0 +1,31 @@
+version: 1
+sources:
+  - id: saas_sqlite
+    name: SaaS analytics database
+    kind: sqlite
+    location: ../data/saas.db
+    capabilities: [analysis, text2sql, inventory]
+    allowed_tables:
+      - accounts
+      - plans
+      - subscriptions
+      - invoices
+      - payments
+      - product_events
+      - churn_events
+      - sales_reps
+
+  - id: saas_csv_inventory
+    name: Raw SaaS CSV inventory
+    kind: csv_directory
+    location: ../data/raw
+    capabilities: [inventory, sample]
+    allowed_tables:
+      - accounts
+      - plans
+      - subscriptions
+      - invoices
+      - payments
+      - product_events
+      - churn_events
+      - sales_reps

@@ -1,0 +1,542 @@
+version: 1
+dataset: saas-revenue-copilot
+as_of: '2026-09-30'
+
+questions:
+  - id: q01_latest_mrr
+    category: simple_aggregation
+    prompt: "What is the MRR as of 2026-09-30?"
+    expected_sql: |
+      SELECT ROUND(SUM(s.mrr_amount), 2) AS mrr
+      FROM subscriptions AS s
+      WHERE s.start_date <= '2026-09-30'
+        AND (s.end_date IS NULL OR s.end_date > '2026-09-30');
+    expected_columns: [mrr]
+    min_rows: 1
+
+  - id: q02_latest_arr
+    category: simple_aggregation
+    prompt: "What is the ARR as of 2026-09-30?"
+    expected_sql: |
+      SELECT ROUND(SUM(s.mrr_amount) * 12, 2) AS arr
+      FROM subscriptions AS s
+      WHERE s.start_date <= '2026-09-30'
+        AND (s.end_date IS NULL OR s.end_date > '2026-09-30');
+    expected_columns: [arr]
+    min_rows: 1
+
+  - id: q03_active_accounts
+    category: simple_aggregation
+    prompt: "How many active customer accounts are there as of 2026-09-30?"
+    expected_sql: |
+      SELECT COUNT(*) AS active_accounts
+      FROM (
+        SELECT s.account_id
+        FROM subscriptions AS s
+        WHERE s.start_date <= '2026-09-30'
+          AND (s.end_date IS NULL OR s.end_date > '2026-09-30')
+        GROUP BY s.account_id
+      ) AS active_accounts;
+    expected_columns: [active_accounts]
+    min_rows: 1
+
+  - id: q04_invoice_amount_sep
+    category: simple_aggregation
+    prompt: "What was the total invoice amount in September 2026?"
+    expected_sql: |
+      SELECT ROUND(SUM(i.amount), 2) AS invoice_amount
+      FROM invoices AS i
+      WHERE i.invoice_date BETWEEN '2026-09-01' AND '2026-09-30';
+    expected_columns: [invoice_amount]
+    min_rows: 1
+
+  - id: q05_payment_amount_sep
+    category: simple_aggregation
+    prompt: "What was the total payment amount collected in September 2026?"
+    expected_sql: |
+      SELECT ROUND(SUM(p.amount), 2) AS payment_amount
+      FROM payments AS p
+      WHERE p.paid_at BETWEEN '2026-09-01' AND '2026-09-30';
+    expected_columns: [payment_amount]
+    min_rows: 1
+
+  - id: q06_churn_count_q3
+    category: simple_aggregation
+    prompt: "How many customer churn events happened in Q3 2026?"
+    expected_sql: |
+      SELECT COUNT(*) AS churn_events
+      FROM churn_events AS c
+      WHERE c.churned_at BETWEEN '2026-07-01' AND '2026-09-30';
+    expected_columns: [churn_events]
+    min_rows: 1
+
+  - id: q07_mrr_by_plan_sep
+    category: group_by
+    prompt: "Show MRR by plan as of 2026-09-30."
+    expected_sql: |
+      SELECT p.plan_name, ROUND(SUM(s.mrr_amount), 2) AS mrr
+      FROM subscriptions AS s
+      JOIN plans AS p ON p.plan_id = s.plan_id
+      WHERE s.start_date <= '2026-09-30'
+        AND (s.end_date IS NULL OR s.end_date > '2026-09-30')
+      GROUP BY p.plan_id, p.plan_name
+      ORDER BY mrr DESC;
+    expected_columns: [plan_name, mrr]
+    min_rows: 5
+
+  - id: q08_active_accounts_by_region
+    category: group_by
+    prompt: "Show active accounts by region as of 2026-09-30."
+    expected_sql: |
+      SELECT a.region, COUNT(DISTINCT s.account_id) AS active_accounts
+      FROM subscriptions AS s
+      JOIN accounts AS a ON a.account_id = s.account_id
+      WHERE s.start_date <= '2026-09-30'
+        AND (s.end_date IS NULL OR s.end_date > '2026-09-30')
+      GROUP BY a.region
+      ORDER BY active_accounts DESC;
+    expected_columns: [region, active_accounts]
+    min_rows: 4
+
+  - id: q09_churn_reasons_2026
+    category: group_by
+    prompt: "What are the most common churn reasons in 2026?"
+    expected_sql: |
+      SELECT reason, COUNT(*) AS churn_events
+      FROM churn_events
+      WHERE churned_at BETWEEN '2026-01-01' AND '2026-12-31'
+      GROUP BY reason
+      ORDER BY churn_events DESC, reason;
+    expected_columns: [reason, churn_events]
+    min_rows: 1
+
+  - id: q10_payment_methods_2026
+    category: group_by
+    prompt: "Show payment count and total payment amount by payment method in 2026."
+    expected_sql: |
+      SELECT payment_method, COUNT(*) AS payment_count, ROUND(SUM(amount), 2) AS amount
+      FROM payments
+      WHERE paid_at BETWEEN '2026-01-01' AND '2026-12-31'
+      GROUP BY payment_method
+      ORDER BY amount DESC;
+    expected_columns: [payment_method, payment_count, amount]
+    min_rows: 1
+
+  - id: q11_product_events_sep
+    category: group_by
+    prompt: "What are the top product event types in September 2026?"
+    expected_sql: |
+      SELECT event_type, COUNT(*) AS event_count
+      FROM product_events
+      WHERE occurred_at >= '2026-09-01' AND occurred_at < '2026-10-01'
+      GROUP BY event_type
+      ORDER BY event_count DESC;
+    expected_columns: [event_type, event_count]
+    min_rows: 1
+
+  - id: q12_mrr_by_region_sep
+    category: join
+    prompt: "Show MRR by customer region as of 2026-09-30."
+    expected_sql: |
+      SELECT a.region, ROUND(SUM(s.mrr_amount), 2) AS mrr
+      FROM subscriptions AS s
+      JOIN accounts AS a ON a.account_id = s.account_id
+      WHERE s.start_date <= '2026-09-30'
+        AND (s.end_date IS NULL OR s.end_date > '2026-09-30')
+      GROUP BY a.region
+      ORDER BY mrr DESC;
+    expected_columns: [region, mrr]
+    min_rows: 4
+
+  - id: q13_mrr_by_rep_sep
+    category: join
+    prompt: "Show MRR by sales rep as of 2026-09-30, including reps with zero MRR."
+    expected_sql: |
+      SELECT r.rep_name, ROUND(COALESCE(SUM(s.mrr_amount), 0), 2) AS mrr
+      FROM sales_reps AS r
+      LEFT JOIN accounts AS a ON a.owner_rep_id = r.rep_id
+      LEFT JOIN subscriptions AS s
+        ON s.account_id = a.account_id
+       AND s.start_date <= '2026-09-30'
+       AND (s.end_date IS NULL OR s.end_date > '2026-09-30')
+      GROUP BY r.rep_id, r.rep_name
+      ORDER BY mrr DESC;
+    expected_columns: [rep_name, mrr]
+    min_rows: 20
+
+  - id: q14_churn_by_region_plan_q3
+    category: join
+    prompt: "Show churned accounts and lost MRR by region and plan in Q3 2026."
+    expected_sql: |
+      SELECT a.region,
+             p.plan_name,
+             COUNT(*) AS churned_accounts,
+             ROUND(SUM(c.mrr_lost), 2) AS mrr_lost
+      FROM churn_events AS c
+      JOIN accounts AS a ON a.account_id = c.account_id
+      LEFT JOIN subscriptions AS s
+        ON s.account_id = c.account_id
+       AND s.end_date = c.churned_at
+      LEFT JOIN plans AS p ON p.plan_id = s.plan_id
+      WHERE c.churned_at BETWEEN '2026-07-01' AND '2026-09-30'
+      GROUP BY a.region, p.plan_name
+      ORDER BY mrr_lost DESC;
+    expected_columns: [region, plan_name, churned_accounts, mrr_lost]
+    min_rows: 1
+
+  - id: q15_top_accounts_mrr
+    category: join
+    prompt: "Which 10 accounts have the highest MRR as of 2026-09-30?"
+    expected_sql: |
+      SELECT a.account_name, ROUND(SUM(s.mrr_amount), 2) AS mrr
+      FROM subscriptions AS s
+      JOIN accounts AS a ON a.account_id = s.account_id
+      WHERE s.start_date <= '2026-09-30'
+        AND (s.end_date IS NULL OR s.end_date > '2026-09-30')
+      GROUP BY s.account_id, a.account_name
+      ORDER BY mrr DESC
+      LIMIT 10;
+    expected_columns: [account_name, mrr]
+    min_rows: 10
+
+  - id: q16_invoices_with_accounts
+    category: join
+    prompt: "Show the top 20 largest invoices in September 2026 with invoice id, account name, amount and status."
+    expected_sql: |
+      SELECT i.invoice_id, a.account_name, i.amount, i.status
+      FROM invoices AS i
+      JOIN accounts AS a ON a.account_id = i.account_id
+      WHERE i.invoice_date BETWEEN '2026-09-01' AND '2026-09-30'
+      ORDER BY i.amount DESC
+      LIMIT 20;
+    expected_columns: [invoice_id, account_name, amount, status]
+    min_rows: 20
+
+  - id: q17_monthly_mrr_2026
+    category: time_window
+    prompt: "Show monthly MRR for 2026."
+    expected_sql: |
+      WITH RECURSIVE months(month_start, month_end) AS (
+        SELECT date('2026-01-01'), date('2026-01-31')
+        UNION ALL
+        SELECT date(month_start, '+1 month'),
+               date(month_start, '+2 months', '-1 day')
+        FROM months
+        WHERE month_start < '2026-09-01'
+      )
+      SELECT strftime('%Y-%m', m.month_start) AS month,
+             ROUND(SUM(s.mrr_amount), 2) AS mrr
+      FROM months AS m
+      JOIN subscriptions AS s
+        ON s.start_date <= m.month_end
+       AND (s.end_date IS NULL OR s.end_date > m.month_end)
+      GROUP BY m.month_start
+      ORDER BY m.month_start;
+    expected_columns: [month, mrr]
+    min_rows: 9
+
+  - id: q18_monthly_churn_last_6
+    category: time_window
+    prompt: "Show churn event counts for the last six complete months, including months with zero churn."
+    expected_sql: |
+      WITH RECURSIVE months(month_start, month_end) AS (
+        SELECT date('2026-04-01'), date('2026-04-30')
+        UNION ALL
+        SELECT date(month_start, '+1 month'),
+               date(month_start, '+2 months', '-1 day')
+        FROM months
+        WHERE month_start < '2026-09-01'
+      )
+      SELECT strftime('%Y-%m', m.month_start) AS month,
+             COUNT(c.churn_id) AS churn_events
+      FROM months AS m
+      LEFT JOIN churn_events AS c
+        ON c.churned_at BETWEEN m.month_start AND m.month_end
+      GROUP BY m.month_start
+      ORDER BY m.month_start;
+    expected_columns: [month, churn_events]
+    min_rows: 6
+
+  - id: q19_monthly_new_subscriptions_2026
+    category: time_window
+    prompt: "Show monthly new subscription starts in 2026."
+    expected_sql: |
+      SELECT strftime('%Y-%m', start_date) AS month,
+             COUNT(*) AS new_subscriptions
+      FROM subscriptions
+      WHERE start_date BETWEEN '2026-01-01' AND '2026-09-30'
+      GROUP BY strftime('%Y-%m', start_date)
+      ORDER BY month;
+    expected_columns: [month, new_subscriptions]
+    min_rows: 1
+
+  - id: q20_monthly_payments_last_6
+    category: time_window
+    prompt: "Show monthly collected cash for the last six complete months."
+    expected_sql: |
+      WITH RECURSIVE months(month_start, month_end) AS (
+        SELECT date('2026-04-01'), date('2026-04-30')
+        UNION ALL
+        SELECT date(month_start, '+1 month'),
+               date(month_start, '+2 months', '-1 day')
+        FROM months
+        WHERE month_start < '2026-09-01'
+      )
+      SELECT strftime('%Y-%m', m.month_start) AS month,
+             ROUND(COALESCE(SUM(p.amount), 0), 2) AS payment_amount
+      FROM months AS m
+      LEFT JOIN payments AS p
+        ON p.paid_at BETWEEN m.month_start AND m.month_end
+      GROUP BY m.month_start
+      ORDER BY m.month_start;
+    expected_columns: [month, payment_amount]
+    min_rows: 6
+
+  - id: q21_customer_churn_rate_q3
+    category: metric_definition
+    prompt: "What is the overall customer churn rate in Q3 2026? Use active accounts at 2026-06-30 as the starting base."
+    expected_sql: |
+      WITH base AS (
+        SELECT COUNT(DISTINCT account_id) AS starting_accounts
+        FROM subscriptions
+        WHERE start_date <= '2026-06-30'
+          AND (end_date IS NULL OR end_date > '2026-06-30')
+      ),
+      churned AS (
+        SELECT COUNT(DISTINCT account_id) AS churned_accounts
+        FROM churn_events
+        WHERE churned_at BETWEEN '2026-07-01' AND '2026-09-30'
+      )
+      SELECT ROUND(
+        churned.churned_accounts * 1.0
+        / NULLIF(base.starting_accounts, 0),
+        4
+      ) AS customer_churn_rate
+      FROM base CROSS JOIN churned;
+    expected_columns: [customer_churn_rate]
+    min_rows: 1
+
+  - id: q22_mrr_churn_rate_q3
+    category: metric_definition
+    prompt: "What is the overall MRR churn rate in Q3 2026?"
+    expected_sql: |
+      WITH base AS (
+        SELECT SUM(mrr_amount) AS starting_mrr
+        FROM subscriptions
+        WHERE start_date <= '2026-06-30'
+          AND (end_date IS NULL OR end_date > '2026-06-30')
+      ),
+      churned AS (
+        SELECT SUM(mrr_lost) AS churned_mrr
+        FROM churn_events
+        WHERE churned_at BETWEEN '2026-07-01' AND '2026-09-30'
+      )
+      SELECT ROUND(
+        churned.churned_mrr / NULLIF(base.starting_mrr, 0),
+        4
+      ) AS mrr_churn_rate
+      FROM base CROSS JOIN churned;
+    expected_columns: [mrr_churn_rate]
+    min_rows: 1
+
+  - id: q23_nrr_aug_to_sep
+    category: metric_definition
+    prompt: "What is NRR for the August 2026 cohort at the end of September 2026?"
+    expected_sql: |
+      WITH base AS (
+        SELECT account_id, SUM(mrr_amount) AS starting_mrr
+        FROM subscriptions
+        WHERE start_date <= '2026-08-31'
+          AND (end_date IS NULL OR end_date > '2026-08-31')
+        GROUP BY account_id
+      ),
+      ending AS (
+        SELECT account_id, SUM(mrr_amount) AS ending_mrr
+        FROM subscriptions
+        WHERE start_date <= '2026-09-30'
+          AND (end_date IS NULL OR end_date > '2026-09-30')
+        GROUP BY account_id
+      )
+      SELECT ROUND(
+        SUM(COALESCE(e.ending_mrr, 0)) / NULLIF(SUM(b.starting_mrr), 0),
+        4
+      ) AS nrr
+      FROM base AS b
+      LEFT JOIN ending AS e ON e.account_id = b.account_id;
+    expected_columns: [nrr]
+    min_rows: 1
+
+  - id: q24_mrr_series_24m
+    category: forecasting_input
+    prompt: "Return the full 24-month MRR series for forecasting."
+    expected_sql: |
+      WITH RECURSIVE months(month_start, month_end) AS (
+        SELECT date('2024-10-01'), date('2024-10-31')
+        UNION ALL
+        SELECT date(month_start, '+1 month'),
+               date(month_start, '+2 months', '-1 day')
+        FROM months
+        WHERE month_start < '2026-09-01'
+      )
+      SELECT strftime('%Y-%m', m.month_start) AS month,
+             ROUND(SUM(s.mrr_amount), 2) AS mrr
+      FROM months AS m
+      JOIN subscriptions AS s
+        ON s.start_date <= m.month_end
+       AND (s.end_date IS NULL OR s.end_date > m.month_end)
+      GROUP BY m.month_start
+      ORDER BY m.month_start;
+    expected_columns: [month, mrr]
+    min_rows: 24
+
+  - id: q25_active_accounts_series_24m
+    category: forecasting_input
+    prompt: "Return the full 24-month active account series."
+    expected_sql: |
+      WITH RECURSIVE months(month_start, month_end) AS (
+        SELECT date('2024-10-01'), date('2024-10-31')
+        UNION ALL
+        SELECT date(month_start, '+1 month'),
+               date(month_start, '+2 months', '-1 day')
+        FROM months
+        WHERE month_start < '2026-09-01'
+      )
+      SELECT strftime('%Y-%m', m.month_start) AS month,
+             COUNT(DISTINCT s.account_id) AS active_accounts
+      FROM months AS m
+      JOIN subscriptions AS s
+        ON s.start_date <= m.month_end
+       AND (s.end_date IS NULL OR s.end_date > m.month_end)
+      GROUP BY m.month_start
+      ORDER BY m.month_start;
+    expected_columns: [month, active_accounts]
+    min_rows: 24
+
+  - id: q26_mrr_churn_series_24m
+    category: forecasting_input
+    prompt: "Return the full 24-month churned MRR series."
+    expected_sql: |
+      WITH RECURSIVE months(month_start, month_end) AS (
+        SELECT date('2024-10-01'), date('2024-10-31')
+        UNION ALL
+        SELECT date(month_start, '+1 month'),
+               date(month_start, '+2 months', '-1 day')
+        FROM months
+        WHERE month_start < '2026-09-01'
+      )
+      SELECT strftime('%Y-%m', m.month_start) AS month,
+             ROUND(COALESCE(SUM(c.mrr_lost), 0), 2) AS churned_mrr
+      FROM months AS m
+      LEFT JOIN churn_events AS c
+        ON c.churned_at BETWEEN m.month_start AND m.month_end
+      GROUP BY m.month_start
+      ORDER BY m.month_start;
+    expected_columns: [month, churned_mrr]
+    min_rows: 24
+
+  - id: q27_churn_by_month_region_2026
+    category: anomaly_detection
+    prompt: "Show churn counts by month and region in 2026."
+    expected_sql: |
+      SELECT substr(c.churned_at, 1, 7) AS month,
+             a.region,
+             COUNT(*) AS churn_events
+      FROM churn_events AS c
+      JOIN accounts AS a ON a.account_id = c.account_id
+      WHERE c.churned_at BETWEEN '2026-01-01' AND '2026-12-31'
+      GROUP BY substr(c.churned_at, 1, 7), a.region
+      ORDER BY month, a.region;
+    expected_columns: [month, region, churn_events]
+    min_rows: 1
+
+  - id: q28_apac_churn_daily_july_2026
+    category: anomaly_detection
+    prompt: "Show the daily count of APAC churn events in July 2026, including zero-churn days."
+    expected_sql: |
+      WITH RECURSIVE dates(day) AS (
+        SELECT DATE('2026-07-01')
+        UNION ALL
+        SELECT DATE(day, '+1 day')
+        FROM dates
+        WHERE day < DATE('2026-07-31')
+      )
+      SELECT d.day,
+             COALESCE(c.churn_events, 0) AS churn_events
+      FROM dates AS d
+      LEFT JOIN (
+        SELECT DATE(ce.churned_at) AS day,
+               COUNT(*) AS churn_events
+        FROM churn_events AS ce
+        JOIN accounts AS a ON a.account_id = ce.account_id
+        WHERE a.region = 'APAC'
+          AND ce.churned_at >= '2026-07-01'
+          AND ce.churned_at < '2026-08-01'
+        GROUP BY DATE(ce.churned_at)
+      ) AS c ON c.day = d.day
+      ORDER BY d.day;
+    expected_columns: [day, churn_events]
+    min_rows: 31
+
+  - id: q29_mrr_delta_by_plan_aug_sep
+    category: attribution
+    prompt: "Which plans contributed to the MRR change from August to September 2026?"
+    expected_sql: |
+      WITH dates(period_end) AS (
+        VALUES ('2026-08-31'), ('2026-09-30')
+      ),
+      snap AS (
+        SELECT d.period_end,
+               p.plan_name,
+               SUM(s.mrr_amount) AS mrr
+        FROM dates AS d
+        JOIN subscriptions AS s
+          ON s.start_date <= d.period_end
+         AND (s.end_date IS NULL OR s.end_date > d.period_end)
+        JOIN plans AS p ON p.plan_id = s.plan_id
+        GROUP BY d.period_end, p.plan_name
+      )
+      SELECT plan_name,
+             ROUND(MAX(CASE WHEN period_end = '2026-08-31' THEN mrr ELSE 0 END), 2) AS mrr_aug,
+             ROUND(MAX(CASE WHEN period_end = '2026-09-30' THEN mrr ELSE 0 END), 2) AS mrr_sep,
+             ROUND(
+               MAX(CASE WHEN period_end = '2026-09-30' THEN mrr ELSE 0 END)
+               - MAX(CASE WHEN period_end = '2026-08-31' THEN mrr ELSE 0 END),
+               2
+             ) AS mrr_delta
+      FROM snap
+      GROUP BY plan_name
+      ORDER BY mrr_delta;
+    expected_columns: [plan_name, mrr_aug, mrr_sep, mrr_delta]
+    min_rows: 5
+
+  - id: q30_mrr_delta_by_region_aug_sep
+    category: attribution
+    prompt: "Which regions contributed to the MRR change from August to September 2026?"
+    expected_sql: |
+      WITH dates(period_end) AS (
+        VALUES ('2026-08-31'), ('2026-09-30')
+      ),
+      snap AS (
+        SELECT d.period_end,
+               a.region,
+               SUM(s.mrr_amount) AS mrr
+        FROM dates AS d
+        JOIN subscriptions AS s
+          ON s.start_date <= d.period_end
+         AND (s.end_date IS NULL OR s.end_date > d.period_end)
+        JOIN accounts AS a ON a.account_id = s.account_id
+        GROUP BY d.period_end, a.region
+      )
+      SELECT region,
+             ROUND(MAX(CASE WHEN period_end = '2026-08-31' THEN mrr ELSE 0 END), 2) AS mrr_aug,
+             ROUND(MAX(CASE WHEN period_end = '2026-09-30' THEN mrr ELSE 0 END), 2) AS mrr_sep,
+             ROUND(
+               MAX(CASE WHEN period_end = '2026-09-30' THEN mrr ELSE 0 END)
+               - MAX(CASE WHEN period_end = '2026-08-31' THEN mrr ELSE 0 END),
+               2
+             ) AS mrr_delta
+      FROM snap
+      GROUP BY region
+      ORDER BY mrr_delta;
+    expected_columns: [region, mrr_aug, mrr_sep, mrr_delta]
+    min_rows: 4

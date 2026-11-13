@@ -1,0 +1,80 @@
+'':
+  accounts:
+    description: >
+      Customer account master data. One row represents one customer account,
+      including industry, customer region, creation date, and the owning sales rep.
+    selection_rule: >
+      Select when the question involves customer identity, industry, region,
+      account ownership, or joins requiring customer attributes.
+    sql_rule: >
+      Use account_id as the primary key. Customer region is accounts.region.
+      Join sales_reps on accounts.owner_rep_id = sales_reps.rep_id.
+  plans:
+    description: >
+      Subscription plan catalog. One row represents one commercial plan and
+      its base monthly price. The base price includes up to 10 seats.
+    selection_rule: >
+      Select when the question involves plan name, plan mix, plan-level MRR,
+      pricing, or plan comparisons.
+    sql_rule: >
+      Use plan_id as the primary key. Join subscriptions on plan_id.
+  subscriptions:
+    description: >
+      Subscription lifecycle table. One row represents one continuous
+      subscription period, including plan, seats, start/end dates, status,
+      and normalized monthly recurring revenue (MRR).
+    selection_rule: >
+      Select for MRR, ARR, active subscriptions, upgrades, downgrades, churn,
+      retention, and any revenue metric.
+    sql_rule: >
+      An active subscription at a date requires start_date <= date and
+      (end_date IS NULL OR end_date > date). Use mrr_amount as the monthly
+      recurring amount. Do not use invoices or payments as MRR.
+  invoices:
+    description: >
+      Illustrative invoice records. One row represents one issued invoice.
+      Invoice amount is not recognized recurring revenue.
+    selection_rule: >
+      Select when the question involves billing documents, invoice status,
+      or invoice amounts.
+    sql_rule: >
+      Use invoice_id as the primary key. Join accounts on account_id and
+      subscriptions on subscription_id. Never use invoice amount as MRR.
+  payments:
+    description: >
+      Illustrative cash collection records. One row represents one payment
+      against an invoice. Payments are not revenue recognition.
+    selection_rule: >
+      Select when the question involves cash collection, payment method,
+      paid invoices, or payment timing.
+    sql_rule: >
+      Use payment_id as the primary key. Join invoices on invoice_id.
+  product_events:
+    description: >
+      Product usage event stream. One row represents one customer product
+      event, such as login, dashboard view, report creation, or export.
+    selection_rule: >
+      Select when the question involves adoption, engagement, activity,
+      feature usage, or usage-based churn risk.
+    sql_rule: >
+      Use event_id as the primary key. Join accounts on account_id.
+      Event timestamps are in occurred_at.
+  churn_events:
+    description: >
+      Customer churn events. One row represents one account cancellation,
+      including the churn date, reason, and lost MRR.
+    selection_rule: >
+      Select when the question involves churn, cancellations, churn reasons,
+      or loss of recurring revenue.
+    sql_rule: >
+      Use churn_id as the primary key. Join accounts on account_id.
+      Use subscriptions for financial state and churn_events for churn reasons.
+  sales_reps:
+    description: >
+      Sales representative master data. One row represents one sales rep,
+      their region, and their team.
+    selection_rule: >
+      Select when the question involves sales ownership, rep performance,
+      or region/team attribution.
+    sql_rule: >
+      Use rep_id as the primary key. Join accounts on owner_rep_id.

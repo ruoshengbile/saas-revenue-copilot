@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "suite": "saas_gold_30",
+  "mode": "fixture",
+  "overall": {
+    "total": 30,
+    "execution_passed": 30,
+    "execution_accuracy": 1.0,
+    "semantic_passed": 30,
+    "semantic_result_match": 1.0,
+    "strict_passed": 30,
+    "strict_result_match_diagnostic": 1.0,
+    "retry_count": 0,
+    "avg_latency_ms": 9.74,
+    "p95_latency_ms": 14.15,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "llm_calls": 0,
+    "llm_failed_calls": 0,
+    "estimated_cost_usd": 0.0,
+    "cost_configured": false,
+    "usage_observed": false
+  },
+  "failure_taxonomy": {
+    "none": 30
+  }
+}

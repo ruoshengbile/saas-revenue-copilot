@@ -1,0 +1,77 @@
+version: 1
+currency: USD
+default_time_grain: month
+
+metrics:
+  mrr:
+    label: MRR
+    description: Monthly recurring revenue from active subscriptions at month end.
+    unit: USD
+    grain: month
+    required_tables:
+      - subscriptions
+    formula: SUM(subscriptions.mrr_amount)
+    filters:
+      - subscriptions.start_date <= period_end
+      - (subscriptions.end_date IS NULL OR subscriptions.end_date > period_end)
+    notes:
+      - Annual contracts must be normalized to a monthly amount.
+      - Invoice amount and payment amount are not MRR.
+
+  arr:
+    label: ARR
+    description: Annualized run-rate based on current MRR.
+    unit: USD
+    grain: month
+    required_tables:
+      - subscriptions
+    formula: MRR * 12
+    notes:
+      - This is a run-rate, not GAAP recognized revenue.
+
+  customer_churn_rate:
+    label: Customer Churn Rate
+    description: Share of starting active accounts that churned during the period.
+    unit: ratio
+    grain: month_or_quarter
+    required_tables:
+      - subscriptions
+      - churn_events
+      - accounts
+    formula: churned_accounts / starting_active_accounts
+    filters:
+      - starting_active_accounts are active at period_start
+      - churned_accounts have churn_events.churned_at in the period
+    notes:
+      - Define the period boundaries before calculating.
+
+  mrr_churn_rate:
+    label: MRR Churn Rate
+    description: Share of starting MRR lost through churn during the period.
+    unit: ratio
+    grain: month_or_quarter
+    required_tables:
+      - subscriptions
+      - churn_events
+    formula: churned_mrr / starting_mrr
+    filters:
+      - starting_mrr is measured at period_start
+      - churned_mrr is churn_events.mrr_lost in the period
+    notes:
+      - Do not include contraction or expansion in this metric.
+
+  nrr:
+    label: Net Revenue Retention
+    description: Revenue retention of the starting customer cohort, including expansion and contraction.
+    unit: ratio
+    grain: month_or_quarter
+    required_tables:
+      - subscriptions
+      - accounts
+    formula: ending_cohort_mrr / starting_cohort_mrr
+    filters:
+      - cohort is defined by accounts active at period_start
+      - ending_cohort_mrr is measured at period_end for the same accounts
+    notes:
+      - Exclude new accounts from both numerator and denominator.
+      - Expansion increases the numerator; contraction and churn reduce it.
