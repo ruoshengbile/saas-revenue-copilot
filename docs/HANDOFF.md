@@ -39,6 +39,7 @@
   - B10.4 mock interview — complete.
   - B10.5 final project resumes and portfolio package — complete.
   - B10.6 open-source release decision — complete; public release deferred.
+- Post-B10: deterministic runtime result verification — complete.
 
 ## Conversation knowledge summary
 
@@ -188,7 +189,7 @@ Metrics:
 
 - `agent/streaming.py`
 - Stable event envelope with `thread_id` and contiguous `sequence`.
-- Events: route, step, sql, rows, analysis, error and final.
+- Events: route, step, sql, rows, analysis, verification, error and final.
 - NDJSON serializer for the upcoming FastAPI endpoint.
 - Error paths always terminate with final after an error event.
 - `evals/streaming_cases.yaml`
@@ -423,22 +424,39 @@ Status: accepted complete.
 - Drafts, local agent state and runtime databases are excluded from default
   commit and Docker build scope.
 
+### Runtime result verification
+
+- `agent/verification.py`
+- `agent/main_agent.py`
+- `agent/streaming.py`
+- `ui/app.py`
+- `tests/test_verification.py`
+- `docs/RUNTIME_VERIFICATION.md`
+- Adds `verify_result` between tool execution and `record_turn`.
+- Emits `verification` events and stores checks in turn history.
+- Uses `contract_consistent`, `needs_review`, `inconsistent` and
+  `not_applicable`; `verified` remains reserved for independent truth checks.
+- Checks SQL formula/shape/grouping/time contracts and analysis horizon,
+  evidence and reconciliation invariants without mutating results.
+
 ## Verified status
 
 ```text
 fake Gold baseline: 30/30
 real DeepSeek semantic result match: 30/30 confirmed
-unit and integration tests: 127/127
+unit and integration tests: 135/135
 direct analysis cases: 5/5
 agent routing cases: 6/6
 streaming cases: 6/6
 dangerous SQL cases: 12/12
 catalog: 8 tables, 43 columns, 5 metrics
 source function docstrings: 307/307
+verification tests: 8/8
 ```
 
-B1 through B10 are complete. The technical blog remains an unpublished draft,
-and the open-source release gate is explicitly deferred.
+B1 through B10 plus runtime result verification are complete. The technical
+blog remains an unpublished draft, and the open-source release gate is
+explicitly deferred.
 
 ## Commands
 
@@ -468,6 +486,7 @@ python -m unittest tests.test_data_sources tests.test_mcp_tools tests.test_pgvec
 python evals\validate_analysis_cases.py
 python evals\validate_agent_routing.py
 python evals\validate_streaming_cases.py
+python -m unittest tests.test_verification -v
 python -m agent.main_agent "Forecast MRR for the next 3 months"
 uvicorn api.app:app --reload
 streamlit run ui/app.py
@@ -486,6 +505,8 @@ powershell -ExecutionPolicy Bypass -File scripts\run_dev.ps1
 ## Known limitations
 
 - Confidence gate is rule-based, not an LLM judge.
+- Runtime verification proves available contracts, not independent business
+  truth; `verified` remains reserved.
 - Audit is local JSONL.
 - Rate limiting is process-local; multi-worker deployments need shared storage.
 - PostgreSQL/pgvector is documented as an optional migration, not deployed.

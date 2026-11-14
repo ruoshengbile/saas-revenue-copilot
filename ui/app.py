@@ -64,6 +64,11 @@ def _event_summary(event: dict[str, Any]) -> str:
         return f"Rows: {event.get('data', {}).get('row_count', 0)}"
     if event_type == "analysis":
         return f"Analysis: {event.get('data', {}).get('action', '')}"
+    if event_type == "verification":
+        return (
+            "Verification: "
+            f"{event.get('data', {}).get('status', 'unknown')}"
+        )
     if event_type == "error":
         return f"Error: {event.get('data', {}).get('message', '')}"
     if event_type == "final":
@@ -89,6 +94,20 @@ def _render_events(events: list[dict[str, Any]]) -> None:
                     )
             elif event.get("type") == "error":
                 st.error(event.get("data", {}).get("message", "Unknown error"))
+            elif event.get("type") == "verification":
+                data = event.get("data", {})
+                st.markdown(
+                    "**Verification:** "
+                    f"`{data.get('status', 'unknown')}` — "
+                    f"{data.get('summary', '')}"
+                )
+                for check in data.get("checks", []):
+                    st.caption(
+                        f"{check.get('status', 'unknown')} · "
+                        f"{check.get('message', check.get('id', ''))}"
+                    )
+                for limitation in data.get("limitations", []):
+                    st.caption(f"Limitation: {limitation}")
             else:
                 st.markdown(f"- {_event_summary(event)}")
 

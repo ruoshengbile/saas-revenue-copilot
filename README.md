@@ -14,7 +14,7 @@ this repository are controlled experiment results, not real customer claims.
 | Area | Verified result |
 |---|---|
 | Text2SQL | 30/30 Gold Questions with semantic result match |
-| Unit and integration tests | 127/127 |
+| Unit and integration tests | 135/135 |
 | Analysis cases | 5/5 |
 | Routing cases | 6/6 |
 | Streaming cases | 6/6 |
@@ -94,6 +94,7 @@ image build has not been executed in the verified local environment.
 - Correlate stream events, SQL audit and per-thread traces with a request ID.
 - Resolve data sources through a registry instead of accepting arbitrary paths
   or DSNs.
+- Verify tool results against deterministic contracts before recording a turn.
 
 ## Architecture
 
@@ -115,6 +116,8 @@ flowchart LR
     SQL --> LLM[DeepSeek-compatible Planner]
     SQL --> REGISTRY[Data Source Registry]
     ANALYZE --> REGISTRY
+    SQL --> VERIFY[Runtime Result Verifier]
+    ANALYZE --> VERIFY
     REGISTRY --> DB[(Read-only SaaS SQLite)]
     REGISTRY --> CSV[(CSV Inventory)]
 
@@ -131,6 +134,7 @@ The main design boundaries are:
 | Routing and turn state | Main Agent | Chooses Text2SQL, analysis or unsupported |
 | SQL generation and safety | Text2SQL graph | Read-only SQL, AST policy, bounded repair |
 | Analysis calculations | `data_analysis` | Deterministic Python, no LLM required |
+| Result verification | Runtime verifier | Contract checks without mutating evidence |
 | Source resolution | Data source registry | Only configured `source_id` values |
 | Conversation truth | SQLite Checkpointer | Scoped to `thread_id` |
 | Cross-thread preferences | SQLite memory store | Scoped to `user_id` |
@@ -150,16 +154,18 @@ flowchart TD
     ROUTE -->|text2sql| SQL[text2sql]
     ROUTE -->|unsupported| CLARIFY[unsupported]
 
-    ANALYSIS --> RECORD[record_turn]
-    SQL --> RECORD
-    CLARIFY --> RECORD
+    ANALYSIS --> VERIFY[verify_result]
+    SQL --> VERIFY
+    CLARIFY --> VERIFY
+    VERIFY --> RECORD[record_turn]
     RECORD --> END([END])
 ```
 
 `route_request` builds bounded conversation context, resolves follow-ups and
 classifies the request. Analysis routes may contain an ordered
 `analysis_requests` list. Each action is authorized and executed independently;
-the turn is then recorded under the active `thread_id`.
+tool evidence is verified against deterministic contracts, and the turn is then
+recorded under the active `thread_id`.
 
 ### Text2SQL subgraph
 
@@ -211,6 +217,25 @@ flowchart TD
 Each successful action emits one `analysis` event. A failed action emits an
 `error` event while later actions continue. The final event carries aggregate
 status and an `analysis_actions` summary.
+
+### Runtime verification
+
+The verifier checks SQL shape, recognized metric formulas, active-date filters,
+forecast horizon continuity, anomaly evidence and attribution reconciliation.
+It emits a separate `verification` status and never changes the underlying
+tool result.
+
+```text
+contract_consistent  deterministic contracts passed
+needs_review         evidence is incomplete or ambiguous
+inconsistent         a critical contract failed
+not_applicable       no supported tool result was produced
+verified             reserved for an independent truth comparison; not emitted
+```
+
+The verifier cannot label a result `verified` without an independent production
+reference. This prevents a second LLM or a structural check from being mistaken
+for proof of the business value.
 
 ## Business data and metrics
 
@@ -280,7 +305,9 @@ Authorization: Bearer <token>
 | `GET` | `/observability/traces/{thread_id}` | Read payload-reduced request traces |
 | `GET` | `/metrics/runtime` | Inspect cache, auth, storage and pgvector configuration |
 
-`POST /chat/stream` returns `application/x-ndjson`. Each line contains
+`POST /chat/stream` returns `application/x-ndjson`. Event types are `route`,
+`step`, `sql`, `rows`, `analysis`, `verification`, `error` and `final`.
+Each line contains
 `event_id`, `thread_id`, `turn_id`, `sequence`, `type`, `stage`, `timestamp`
 and `data`. Every stream ends with a `final` event, including failures.
 
@@ -299,6 +326,8 @@ SQL and analysis access are enforced in code:
 - thread, memory, trace and request identity boundaries are checked;
 - audit records mask literals and common credential/PII patterns;
 - Gold SQL is never a production fallback.
+- Runtime verification never rewrites tool evidence or promotes unchecked
+  output to `verified`.
 
 The current row policy assumes `accounts.region`. PostgreSQL row-level security
 is documented as a future production layer, not implemented in the SQLite MVP.
@@ -339,6 +368,7 @@ python evals\validate_sql_guard.py
 python evals\validate_analysis_cases.py
 python evals\validate_agent_routing.py
 python evals\validate_streaming_cases.py
+python -m unittest tests.test_verification -v
 python -m unittest discover -s tests -q
 python -m pip check
 ```
@@ -365,6 +395,7 @@ Observability includes:
 - per-case JSONL ledgers and summary JSON;
 - semantic, strict, latency, retry and token/cost diagnostics;
 - request-correlated stream events, history and SQL audit;
+- contract-consistency checks for SQL and each analysis action;
 - per-thread traces with full result rows omitted;
 - Human Review packet preparation and decision logging;
 - runtime metrics for cache, rate limit, storage and pgvector configuration.
@@ -448,6 +479,8 @@ fallback.
 
 - Intent routing is explicit and rule-based for the current action catalog.
 - The confidence gate is rule-based, not an LLM judge.
+- Runtime verification proves available contracts, not independent business
+  truth; `verified` remains reserved.
 - Context summaries and token estimates are deterministic approximations.
 - Analysis cache and rate limiting are process-local.
 - Trace and audit storage use local JSONL files.
@@ -485,13 +518,15 @@ Recommended reading order:
 6. [Production hardening](docs/B8_3_REPORT.md)
 7. [Advanced workflows and optional boundaries](docs/B9_REPORT.md)
 8. [B10 completion report](docs/B10_REPORT.md)
-9. [Demo script](docs/DEMO_SCRIPT.md) and
+9. [Runtime result verification](docs/RUNTIME_VERIFICATION.md)
+10. [Demo script](docs/DEMO_SCRIPT.md) and
    [interview walkthrough](docs/INTERVIEW_WALKTHROUGH.md)
-10. [Project resume](docs/RESUME_PROJECT_EXPERIENCE.md)
+11. [Project resume](docs/RESUME_PROJECT_EXPERIENCE.md)
 
 ## Project status
 
-B1-B10 are complete. The verified runtime remains the local SQLite application.
+B1-B10 plus runtime result verification are complete. The verified runtime
+remains the local SQLite application.
 MCP and pgvector are implemented, default-off adapter boundaries and must not be
 described as deployed. Technical writing and portfolio candidates remain under
 `drafts/b10/` until publication is explicitly approved. See

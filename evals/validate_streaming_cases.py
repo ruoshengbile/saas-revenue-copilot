@@ -48,6 +48,25 @@ def _validate_case(case: dict, graph) -> list[str]:
             f"{case['final_status']}, got "
             f"{payloads[-1].get('data', {}).get('status')}"
         )
+    if "verification_status" in case:
+        verification_event = next(
+            (
+                payload
+                for payload in payloads
+                if payload.get("type") == "verification"
+            ),
+            None,
+        )
+        actual = (
+            verification_event.get("data", {}).get("status")
+            if verification_event
+            else None
+        )
+        if actual != case["verification_status"]:
+            failures.append(
+                "verification status: expected "
+                f"{case['verification_status']}, got {actual}"
+            )
     return failures
 
 

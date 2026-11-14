@@ -60,7 +60,7 @@ class ApiCheckpointTest(unittest.TestCase):
             payloads = _lines(response)
             self.assertEqual(
                 [payload["type"] for payload in payloads],
-                ["route", "step", "analysis", "final"],
+                ["route", "step", "analysis", "verification", "final"],
             )
             self.assertTrue(
                 all(payload["thread_id"] == "api-thread" for payload in payloads)

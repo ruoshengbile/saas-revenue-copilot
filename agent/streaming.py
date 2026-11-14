@@ -18,6 +18,7 @@ StreamEventType = Literal[
     "sql",
     "rows",
     "analysis",
+    "verification",
     "error",
     "final",
 ]
@@ -214,6 +215,33 @@ def stream_graph_events(
                             )
                     continue
 
+                if node == "verify_result":
+                    verification = node_update.get(
+                        "verification_result",
+                        {},
+                    )
+                    yield events.create(
+                        "verification",
+                        node,
+                        {
+                            "status": verification.get(
+                                "status",
+                                "needs_review",
+                            ),
+                            "summary": verification.get("summary", ""),
+                            "checks": verification.get("checks", []),
+                            "evidence_refs": verification.get(
+                                "evidence_refs",
+                                [],
+                            ),
+                            "limitations": verification.get(
+                                "limitations",
+                                [],
+                            ),
+                        },
+                    )
+                    continue
+
                 if node == "unsupported":
                     yield events.create(
                         "step",
@@ -235,6 +263,10 @@ def stream_graph_events(
                 "answer": combined_state.get("answer", ""),
                 "route": combined_state.get("route"),
                 "error": combined_state.get("error", ""),
+                "verification": combined_state.get(
+                    "verification_result",
+                    {},
+                ),
                 "analysis_actions": [
                     {
                         "index": index,

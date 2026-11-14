@@ -24,6 +24,10 @@ class MainAgentRoutingTest(unittest.TestCase):
         self.assertEqual(result["analysis_request"]["action"], "forecast")
         self.assertEqual(result["analysis_request"]["horizon"], 3)
         self.assertEqual(len(result["analysis_result"]["forecast"]), 3)
+        self.assertEqual(
+            result["verification_result"]["status"],
+            "contract_consistent",
+        )
 
     def test_routes_anomaly_to_data_analysis(self) -> None:
         result = build_agent_graph().invoke(
@@ -72,6 +76,10 @@ class MainAgentRoutingTest(unittest.TestCase):
         self.assertEqual(result["route"], "text2sql")
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["text2sql_result"]["row_count"], 1)
+        self.assertEqual(
+            result["verification_result"]["status"],
+            "contract_consistent",
+        )
 
     def test_tool_exception_is_isolated(self) -> None:
         class BrokenTool:
@@ -177,6 +185,10 @@ class MainAgentRoutingTest(unittest.TestCase):
         self.assertIn("2. Churn anomaly detection", result["answer"])
         self.assertIn("3. MRR change attribution", result["answer"])
         self.assertEqual(len(result["history"][0]["analysis_actions"]), 3)
+        self.assertEqual(
+            result["history"][0]["verification"]["status"],
+            "contract_consistent",
+        )
 
     def test_repeated_action_is_deduplicated(self) -> None:
         result = build_agent_graph().invoke(

@@ -32,11 +32,15 @@ MRR 下降归因于一体的分析 Agent。基于 8 张业务表、24 个月可�
 - 建立用户级长期记忆、请求级 trace 和可复现评测体系：长期记忆按 `user_id`
   隔离；`request_id` 关联流事件、Graph、历史与 SQL audit；使用 semantic
   result match 作为主指标，记录延迟、重试、token、成本及失败类型，累计通过
-  **127** 个自动化测试。
+  **135** 个自动化测试。
 - 将单轮分析扩展为有序多动作工作流：每个动作独立授权、执行和记录错误，
   支持 `success`/`partial_success`/`error`、逐动作流式事件、结构化历史及
   失败动作续问；通过注册表约束 `source_id`，并为 MCP 和 pgvector 提供默认
   关闭、可测试但不声称已部署的扩展边界。
+- 在工具执行与 Turn History 之间增加确定性运行时验证节点，检查 SQL 指标
+  公式与时间过滤、预测周期连续性、异常证据和归因对账，通过独立的
+  `verification` 流式事件暴露 `contract_consistent`/`needs_review`/
+  `inconsistent` 状态；没有独立真值来源时不虚标 `verified`。
 
 ## 技术栈
 
