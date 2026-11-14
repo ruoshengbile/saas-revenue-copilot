@@ -21,6 +21,7 @@ from agent.analysis.data_analysis import (
 from agent.analysis.anomaly import DEFAULT_END_DATE, DEFAULT_REGION, DEFAULT_START_DATE
 from agent.analysis.attribution import DEFAULT_BASELINE_DATE, DEFAULT_CURRENT_DATE
 from agent.context import ConversationContextManager
+from agent.verification import verify_turn
 
 
 ISO_DATE_RE = re.compile(r"\b20\d{2}-\d{2}-\d{2}\b")
@@ -65,6 +66,7 @@ class MainAgentState(TypedDict, total=False):
     analysis_requests: list[dict[str, Any]]
     analysis_results: list[dict[str, Any]]
     text2sql_result: dict[str, Any]
+    verification_result: dict[str, Any]
     answer: str
     status: str
     error: str
@@ -510,6 +512,40 @@ def build_agent_graph(
             ),
         }
 
+    def verify_result(state: MainAgentState) -> dict[str, Any]:
+        """Check tool evidence without mutating the underlying result."""
+        try:
+            verification = verify_turn(
+                route=str(state.get("route", "")),
+                question=str(
+                    state.get(
+                        "effective_question",
+                        state.get("question", ""),
+                    )
+                ),
+                answer=str(state.get("answer", "")),
+                turn_status=str(state.get("status", "success")),
+                error=str(state.get("error", "")),
+                text2sql_result=state.get("text2sql_result", {}),
+                analysis_requests=state.get("analysis_requests", []),
+                analysis_results=state.get("analysis_results", []),
+            )
+        except Exception as error:  # noqa: BLE001 - verification must not crash
+            verification = {
+                "tool": "result_verifier",
+                "status": "needs_review",
+                "checks": [],
+                "evidence_refs": [],
+                "limitations": [
+                    "The verifier raised an internal error.",
+                ],
+                "summary": (
+                    "Verification could not complete: "
+                    f"{type(error).__name__}: {error}"
+                ),
+            }
+        return {"verification_result": verification}
+
     def record_turn(state: MainAgentState) -> dict[str, Any]:
         """Append the completed conversation turn to persistent history."""
         history = state.get("history", [])
@@ -528,6 +564,24 @@ def build_agent_graph(
                     "status": state.get("status", "success"),
                     "answer": state.get("answer", ""),
                     "error": state.get("error", ""),
+                    "verification": {
+                        "status": state.get("verification_result", {}).get(
+                            "status",
+                            "not_applicable",
+                        ),
+                        "summary": state.get("verification_result", {}).get(
+                            "summary",
+                            "",
+                        ),
+                        "checks": state.get("verification_result", {}).get(
+                            "checks",
+                            [],
+                        ),
+                        "limitations": state.get(
+                            "verification_result",
+                            {},
+                        ).get("limitations", []),
+                    },
                     "analysis_actions": [
                         {
                             "index": index,
@@ -559,6 +613,7 @@ def build_agent_graph(
     builder.add_node("data_analysis", run_data_analysis)
     builder.add_node("text2sql", run_text2sql)
     builder.add_node("unsupported", unsupported)
+    builder.add_node("verify_result", verify_result)
     builder.add_node("record_turn", record_turn)
     builder.add_edge(START, "route_request")
     builder.add_conditional_edges(
@@ -570,9 +625,10 @@ def build_agent_graph(
             "unsupported": "unsupported",
         },
     )
-    builder.add_edge("data_analysis", "record_turn")
-    builder.add_edge("text2sql", "record_turn")
-    builder.add_edge("unsupported", "record_turn")
+    builder.add_edge("data_analysis", "verify_result")
+    builder.add_edge("text2sql", "verify_result")
+    builder.add_edge("unsupported", "verify_result")
+    builder.add_edge("verify_result", "record_turn")
     builder.add_edge("record_turn", END)
     return builder.compile(
         name="saas_main_agent",
@@ -714,6 +770,8 @@ def main() -> int:
     result = graph.invoke({"question": args.question})
     print(f"route: {result.get('route')}")
     print(f"reason: {result.get('route_reason')}")
+    verification = result.get("verification_result", {})
+    print(f"verification: {verification.get('status')}")
     print(result.get("answer", ""))
     return 0 if result.get("status") != "error" else 1
 

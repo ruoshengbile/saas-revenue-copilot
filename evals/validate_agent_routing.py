@@ -36,6 +36,13 @@ def _validate_case(case: dict, graph) -> list[str]:
         failures.append(
             f"status: expected {expected['status']}, got {result.get('status')}"
         )
+    if "verification_status" in expected:
+        actual = result.get("verification_result", {}).get("status")
+        if actual != expected["verification_status"]:
+            failures.append(
+                "verification_status: expected "
+                f"{expected['verification_status']}, got {actual}"
+            )
 
     analysis_result = result.get("analysis_result", {})
     analysis_requests = result.get("analysis_requests", [])

@@ -60,6 +60,25 @@ def summarize_event(event: dict[str, Any]) -> dict[str, Any]:
                 "method": data.get("method"),
             }
         )
+    elif event_type == "verification":
+        summary.update(
+            {
+                "verification_status": data.get("status"),
+                "summary": str(data.get("summary", ""))[:1000],
+                "check_count": len(data.get("checks", [])),
+                "failed_checks": [
+                    {
+                        "id": check.get("id"),
+                        "status": check.get("status"),
+                        "message": str(check.get("message", ""))[:500],
+                    }
+                    for check in data.get("checks", [])
+                    if check.get("status") != "pass"
+                ],
+                "evidence_refs": data.get("evidence_refs", []),
+                "limitations": data.get("limitations", []),
+            }
+        )
     elif event_type == "error":
         summary["message"] = str(data.get("message", ""))[:1000]
     elif event_type == "final":

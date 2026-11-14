@@ -8,6 +8,7 @@ cases:
       action: forecast
       status: success
       forecast_points: 3
+      verification_status: contract_consistent
 
   - id: r02_anomaly_route
     prompt: Detect APAC churn anomalies between 2025-10-01 and 2026-09-30
@@ -16,6 +17,7 @@ cases:
       action: anomaly
       status: success
       flagged_periods: ['2026-07']
+      verification_status: contract_consistent
 
   - id: r03_attribution_route
     prompt: Why did MRR drop between 2026-08-31 and 2026-09-30?
@@ -25,12 +27,14 @@ cases:
       status: success
       primary_dimension: plan
       plan_root_causes: ['Enterprise']
+      verification_status: contract_consistent
 
   - id: r04_text2sql_route
     prompt: What is the MRR as of 2026-09-30?
     expected:
       route: text2sql
       status: success
+      verification_status: contract_consistent
 
   - id: r05_combined_analysis_route
     prompt: Forecast MRR for the next 3 months, detect APAC churn anomalies, and explain the September MRR drop.
@@ -39,6 +43,7 @@ cases:
       actions: [forecast, anomaly, attribution]
       analysis_statuses: [success, success, success]
       status: success
+      verification_status: contract_consistent
 
   - id: r06_regional_anomaly_scan
     prompt: Detect churn anomalies across all regions between 2025-10-01 and 2026-09-30.
@@ -46,3 +51,4 @@ cases:
       route: data_analysis
       action: anomaly_scan
       status: success
+      verification_status: contract_consistent

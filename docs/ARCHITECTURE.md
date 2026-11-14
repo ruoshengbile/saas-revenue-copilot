@@ -10,6 +10,9 @@ flowchart LR
     API --> AGENT[Main Agent]
     AGENT --> SQL[Text2SQL Graph]
     AGENT --> ANALYZE[data_analysis Tool]
+    SQL --> VERIFY[Runtime Result Verifier]
+    ANALYZE --> VERIFY
+    VERIFY --> AGENT
     ANALYZE --> SOURCES[Data Source Registry]
     SQL --> DB[(Read-only SaaS SQLite)]
     SQL --> LLM[DeepSeek Provider]
@@ -38,7 +41,8 @@ sequenceDiagram
     G->>T: route request
     T->>S: read business data / state
     T-->>G: structured result
-    G-->>A: route / sql / rows / analysis / final
+    G->>G: deterministic result verification
+    G-->>A: route / sql / rows / analysis / verification / final
     A-->>U: NDJSON events
     A->>S: trace + SQL audit
 ```
@@ -49,6 +53,7 @@ sequenceDiagram
 |---|---|---|
 | Trace events | FastAPI | one request |
 | Conversation turns | SQLite Checkpointer | one thread |
+| Verification report | Main Agent | one turn |
 | User preferences/facts | SQLite Store | across threads for one user |
 | Long-term business data | SaaS SQLite | project lifetime |
 
@@ -58,6 +63,7 @@ sequenceDiagram
 - The main graph owns routing and tool execution.
 - Text2SQL owns SQL generation, safety, repair and execution.
 - Analysis tools are deterministic and independent of the LLM.
+- The runtime verifier checks contracts without modifying tool evidence.
 - Analysis source ids resolve through a registry; arbitrary paths are rejected.
 - MCP and pgvector are optional boundaries and are disabled without config.
 - Checkpoint history is not mixed with user long-term memory.
@@ -71,6 +77,7 @@ provider failure   -> no SQL execution; classified separately
 unsafe SQL         -> blocked before execution
 SQL execution fail -> bounded repair; last error surfaced
 analysis failure   -> structured tool error, no fabricated answer
+contract failure   -> verification=inconsistent; evidence remains visible
 ```
 
 ## Current scale
@@ -82,5 +89,5 @@ analysis failure   -> structured tool error, no fabricated answer
 30 Gold questions
 4 analysis workflows
 2 registered data sources
-127 automated tests
+135 automated tests
 ```

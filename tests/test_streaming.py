@@ -23,9 +23,9 @@ class MainAgentStreamingTest(unittest.TestCase):
 
         self.assertEqual(
             [event.type for event in events],
-            ["route", "step", "analysis", "final"],
+            ["route", "step", "analysis", "verification", "final"],
         )
-        self.assertEqual([event.sequence for event in events], [0, 1, 2, 3])
+        self.assertEqual([event.sequence for event in events], [0, 1, 2, 3, 4])
         self.assertTrue(all(event.thread_id == "thread-analysis" for event in events))
         self.assertEqual(events[-1].data["route"], "data_analysis")
         self.assertEqual(events[-1].data["status"], "success")
@@ -46,11 +46,18 @@ class MainAgentStreamingTest(unittest.TestCase):
 
         self.assertEqual(
             [event.type for event in events],
-            ["route", "step", "sql", "rows", "final"],
+            ["route", "step", "sql", "rows", "verification", "final"],
         )
         rows_event = next(event for event in events if event.type == "rows")
         self.assertEqual(rows_event.data["row_count"], 1)
         self.assertEqual(rows_event.data["columns"], ["mrr"])
+        verification_event = next(
+            event for event in events if event.type == "verification"
+        )
+        self.assertEqual(
+            verification_event.data["status"],
+            "contract_consistent",
+        )
 
     def test_multi_analysis_stream_emits_one_result_per_action(self) -> None:
         events = list(
@@ -74,6 +81,7 @@ class MainAgentStreamingTest(unittest.TestCase):
                 "analysis",
                 "step",
                 "analysis",
+                "verification",
                 "final",
             ],
         )
@@ -116,10 +124,13 @@ class MainAgentStreamingTest(unittest.TestCase):
                 "analysis",
                 "step",
                 "error",
+                "verification",
                 "final",
             ],
         )
-        self.assertEqual(events[-2].data["action"], "attribution")
+        self.assertEqual(events[-3].data["action"], "attribution")
+        self.assertEqual(events[-2].type, "verification")
+        self.assertEqual(events[-2].data["status"], "needs_review")
         self.assertEqual(events[-1].data["status"], "partial_success")
         self.assertIn("attribution unavailable", events[-1].data["error"])
 
@@ -139,7 +150,7 @@ class MainAgentStreamingTest(unittest.TestCase):
 
         self.assertEqual(
             [event.type for event in events],
-            ["route", "step", "error", "final"],
+            ["route", "step", "error", "verification", "final"],
         )
         self.assertEqual(events[-1].data["status"], "error")
         self.assertIn("broken analysis", events[-1].data["error"])
