@@ -1,6 +1,6 @@
 PyYAML>=6.0,<7.0
 langgraph>=1.2.2
-langchain-openai>=1.1.0
+langchain-openai>=1.8.5
 langgraph-checkpoint-sqlite>=2.0.11,<4.0
 aiosqlite>=0.21.0,<1.0
 fastapi>=0.115.0,<1.0
