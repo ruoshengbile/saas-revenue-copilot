@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, cite the repository using this metadata."
+title: "SaaS Revenue & Retention Copilot"
+type: software
+version: 0.1.0
+date-released: 2026-11-28
+license: Apache-2.0
+repository-code: "https://github.com/ruoshengbile/saas-revenue-copilot"
+url: "https://github.com/ruoshengbile/saas-revenue-copilot"
+authors:
+  - name: "ruoshengbile"
+abstract: >-
+  A production-aware Text2SQL and analytics agent for subscription SaaS revenue
+  and retention, including deterministic forecast, anomaly and attribution
+  workflows, runtime result verification, executable access policy and
+  reproducible evaluation.
+keywords:
+  - text2sql
+  - analytics
+  - saas
+  - langgraph
+  - fastapi
+  - streamlit
+  - data-analysis

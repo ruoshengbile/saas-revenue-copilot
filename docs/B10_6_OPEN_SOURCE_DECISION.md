@@ -1,77 +1,84 @@
-# B10.6: Open-Source Release Decision
+# B10.6: Apache-2.0 Open-Source Release
 
 ## Decision
 
-As of 2026-11-13, public open-source release is **deferred**.
+As of 2026-11-28, SaaS Revenue Copilot is publicly released under the
+**Apache License, Version 2.0**.
 
-The project is being prepared as a private release candidate, but it is not
-published to a public remote. No license has been selected, no public security
-contact has been established and the technical blog remains an unpublished
-draft under `drafts/`.
-
-This is a deliberate decision, not an unfinished implementation claim. B10.6 is
-optional and its release gate has been evaluated explicitly.
-
-## Why release is deferred
-
-1. The owner has not decided whether the technical narrative should be
-   published.
-2. Selecting a license changes the legal terms under which others may use,
-   modify and distribute the project; it requires an explicit owner decision.
-3. A public repository needs a working private vulnerability-reporting channel.
-4. The Docker Compose configuration is validated, but the image build has not
-   been executed on this host because a Docker Linux engine was unavailable.
-5. The project contains internal handoff and tutor documents with local
-   workspace paths that should not be part of a public release without a
-   release-specific review.
-
-## Release-preparation completed
-
-- Added repository contribution and security guidance.
-- Added a continuous-integration workflow for deterministic checks.
-- Added `drafts/` and local-agent/tooling directories to ignore rules so an
-  unpublished article is not accidentally committed.
-- Updated `.dockerignore` to exclude drafts and development tooling.
-- Removed quickstart dependence on one absolute Windows workspace path.
-- Replaced Compose's default zero cost with an unconfigured empty value.
-- Added final portfolio, resume, narrative, architecture-evolution and failure
-  retrospective materials.
-
-## Required owner decisions before public release
-
-- Choose a license and add the corresponding `LICENSE` file.
-- Decide whether the B10 publication bundle under `drafts/b10/`, including the
-  technical blog, architecture story, failure retrospective, interview,
-  resumes and portfolio pages, is published, revised or kept private.
-- Provide the public repository owner and private security-reporting channel.
-- Decide whether `docs/HANDOFF.md`, `docs/TUTOR_PROMPT.md`,
-  `docs/NEW_THREAD_PROMPT.md` and other internal workflow documents remain in
-  the public tree or move to a private operations repository.
-- Run the GitHub Actions workflow on the destination remote and fix
-  environment-specific failures.
-- Build and smoke-test the Docker image on a host with a running Docker engine.
-
-## Release acceptance checklist
+The public repository is:
 
 ```text
-[ ] license selected and reviewed
-[x] secrets and local runtime databases ignored
-[x] unpublished drafts excluded from default commit scope
-[x] .env.example contains names only
-[x] deterministic test workflow defined
-[ ] workflow executed on public remote
-[ ] private vulnerability-reporting channel enabled
-[x] README quickstart no longer requires this machine's absolute path
-[ ] Docker image built and smoke-tested
-[ ] publication decision made for the technical blog
+https://github.com/ruoshengbile/saas-revenue-copilot
 ```
 
-## Current public-facing claim
+Apache-2.0 was selected to allow commercial and non-commercial use, modification
+and distribution while including an explicit patent grant and standard notice
+requirements.
 
-The safe current description is:
+## Public-release contents
 
-> A locally verified and reproducible private portfolio project. MCP discovery
-> and pgvector adapters are implemented but disabled by default and have not
-> been deployed. PostgreSQL/pgvector remains an optional migration path.
+- Source code, tests, catalog, deterministic data generator and evaluation
+  suites.
+- Public architecture, component reports, runtime verification documentation,
+  demo script and project portfolio material.
+- `LICENSE`, `NOTICE`, `CITATION.cff`, `CHANGELOG.md` and release notes.
+- Contribution guide, Code of Conduct and Security Policy.
+- GitHub issue forms, pull-request template, Dependabot configuration and CI.
 
-No repository, package or application archive has been published by this task.
+## Private operations material
+
+The following local-only development documents are excluded from the public
+repository and retained under ignored `.internal/` storage:
+
+- `HANDOFF.md`
+- `TUTOR_PROMPT.md`
+- `NEW_THREAD_PROMPT.md`
+
+Unpublished editorial and portfolio candidates under `drafts/` are also
+excluded by default.
+
+## Data and secrets
+
+- `.env` and provider credentials are excluded.
+- Dataset CSVs, SQLite databases, Checkpoints, memory stores, audit data, traces
+  and evaluation output are excluded.
+- `.env.example` contains configuration names and non-secret defaults only.
+
+## Reproducibility
+
+The public quickstart creates synthetic data locally when it is absent. The
+application is verified against SQLite; PostgreSQL/pgvector remains an optional
+migration path.
+
+Required public checks:
+
+```powershell
+python -m unittest discover -s tests -q
+python catalog\validate_catalog.py
+python evals\validate_gold_questions.py
+python evals\validate_sql_guard.py
+python evals\validate_analysis_cases.py
+python evals\validate_agent_routing.py
+python evals\validate_streaming_cases.py
+python -m evals.run_evaluation --mode fixture `
+  --baseline evals\baselines\fixture_30.json
+python -m pip check
+```
+
+## GitHub configuration still performed in the web UI
+
+- Confirm repository visibility is Public.
+- Enable private vulnerability reporting.
+- Confirm the CI workflow succeeds on the public repository.
+- Add repository description and topics.
+- Create the `v0.1.0` release from `docs/RELEASE_NOTES_v0.1.0.md`.
+
+## Explicit non-claims
+
+- No production MCP server is enabled.
+- No live PostgreSQL/pgvector deployment is claimed.
+- Business metrics come from controlled synthetic data.
+- Docker Compose configuration is validated, but image execution remains
+  environment-dependent.
+- Runtime verification proves available contracts, not independent business
+  truth.

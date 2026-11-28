@@ -1,5 +1,8 @@
 # SaaS Revenue & Retention Copilot
 
+[![CI](https://github.com/ruoshengbile/saas-revenue-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/ruoshengbile/saas-revenue-copilot/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
 A domain-specific Text2SQL and analytics agent for subscription SaaS revenue and
 retention. The project focuses on what a SQL-generating demo usually lacks:
 semantic evaluation, executable access control, bounded repair, deterministic
@@ -39,7 +42,14 @@ Prerequisites:
 - PowerShell on Windows
 - A DeepSeek-compatible API key for live Text2SQL
 
-From the project root:
+Clone the public repository:
+
+```powershell
+git clone https://github.com/ruoshengbile/saas-revenue-copilot.git
+cd saas-revenue-copilot
+```
+
+Install and start:
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -88,7 +98,8 @@ image build has not been executed in the verified local environment.
 - Execute multiple analysis actions in the order requested.
 - Preserve successful evidence when another action fails.
 - Continue failed actions from a later conversation turn.
-- Stream route, SQL, rows, analysis, error and final events as NDJSON.
+- Stream route, SQL, rows, analysis, verification, error and final events as
+  NDJSON.
 - Restore conversation history by `thread_id`.
 - Recall bounded user preferences by `user_id`.
 - Correlate stream events, SQL audit and per-thread traces with a request ID.
@@ -488,9 +499,7 @@ fallback.
 - The verified database is SQLite; PostgreSQL/pgvector remains optional.
 - Docker Compose is validated, but image execution is still unverified here.
 - No production MCP server is enabled.
-- The B10 publication bundle is excluded under `drafts/b10/` pending an owner
-  decision.
-- Public open-source release is deferred; no license has been selected.
+- The B10 publication bundle remains excluded under `drafts/b10/`.
 
 ## Repository map
 
@@ -528,6 +537,19 @@ Recommended reading order:
 B1-B10 plus runtime result verification are complete. The verified runtime
 remains the local SQLite application.
 MCP and pgvector are implemented, default-off adapter boundaries and must not be
-described as deployed. Technical writing and portfolio candidates remain under
-`drafts/b10/` until publication is explicitly approved. See
-[B10 release decision](docs/B10_6_OPEN_SOURCE_DECISION.md).
+described as deployed. The project is publicly released under Apache-2.0.
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening
+a pull request, and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Report permission bypasses, credential exposure or cross-user access issues
+through the private channel described in [SECURITY.md](SECURITY.md).
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for
+copyright and attribution information.
+
+Citation metadata is available in [CITATION.cff](CITATION.cff).

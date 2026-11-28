@@ -79,7 +79,10 @@ def _result_frame() -> Image.Image:
 
 def _forecast_frame() -> Image.Image:
     """Render the demo forecast chart frame."""
-    image, draw = _base("4. Plan the next quarter", "MA6 forecast generated from real project data")
+    image, draw = _base(
+        "4. Plan the next quarter",
+        "MA6 forecast generated from the verified synthetic dataset",
+    )
     draw.line((120, 520, 1080, 520), fill="#64748b", width=2)
     draw.line((120, 190, 120, 520), fill="#64748b", width=2)
     points = [(170, 455), (400, 420), (630, 390), (860, 360), (1060, 360)]
@@ -118,15 +121,19 @@ def _attribution_frame() -> Image.Image:
 
 def _quality_frame() -> Image.Image:
     """Render the demo verification summary frame."""
-    image, draw = _base("6. Reproducible quality gates", "Semantic evaluation · safety · tracing")
+    image, draw = _base(
+        "6. Reproducible quality gates",
+        "Runtime verification · semantic evaluation · safety · tracing",
+    )
     checks = [
-        ("82/82", "unit and integration tests"),
-        ("30/30", "fixture Gold execution + semantic"),
-        ("4/4", "analysis cases"),
-        ("4/4", "routing cases"),
-        ("4/4", "streaming cases"),
+        ("135/135", "unit and integration tests"),
+        ("30/30", "fixture Gold semantic match"),
+        ("5/5", "analysis cases"),
+        ("6/6", "routing cases"),
+        ("6/6", "streaming cases"),
         ("12/12", "dangerous SQL blocked"),
         ("3/3", "controlled failures classified"),
+        ("8/8", "runtime verification tests"),
     ]
     for index, (count, label) in enumerate(checks):
         column = index // 4

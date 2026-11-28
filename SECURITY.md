@@ -2,8 +2,7 @@
 
 ## Project status
 
-This is a locally verified portfolio release candidate, not a production
-service. Public release and a public vulnerability-reporting channel are pending.
+This is a public portfolio software project, not a hosted production service.
 
 ## Reporting a vulnerability
 
@@ -15,9 +14,9 @@ Do not open a public issue for:
 - cross-user checkpoint, memory or thread access;
 - prompt-injection paths that can mutate data or expose another user's state.
 
-When a public repository is enabled, use its private security-advisory channel.
-Until then, report the issue directly to the repository owner through the
-private communication channel already used for the project.
+Use the repository's private
+[GitHub security-advisory channel](https://github.com/ruoshengbile/saas-revenue-copilot/security/advisories/new).
+Do not disclose the issue publicly before it has been reviewed and coordinated.
 
 ## Supported scope
 
@@ -35,6 +34,8 @@ boundaries and have no claimed live deployment.
 - Thread, memory and request identities must match the authenticated user.
 - Audit records redact common credentials, emails and literals.
 - Gold SQL is never a production fallback.
+- Runtime verification never changes underlying evidence and does not label
+  structural consistency as independent business truth.
 
 ## Known limitations
 

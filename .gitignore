@@ -3,6 +3,7 @@
 .idea/
 .vscode/
 .agents/
+.internal/
 __pycache__/
 *.pyc
 .pytest_cache/
