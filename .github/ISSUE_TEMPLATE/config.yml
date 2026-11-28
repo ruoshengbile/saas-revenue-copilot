@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/ruoshengbile/saas-revenue-copilot/security/advisories/new
+    about: Report credentials, permission bypasses or cross-user access privately.
+  - name: Project documentation
+    url: https://github.com/ruoshengbile/saas-revenue-copilot#readme
+    about: Review setup, architecture, limitations and verification commands first.

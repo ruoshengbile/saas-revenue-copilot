@@ -1,10 +1,9 @@
 # Contributing
 
-## Current project status
+## Project status
 
-SaaS Revenue Copilot is a private portfolio release candidate. External
-contribution is not open until the owner selects a license and enables a public
-repository with an issue and review process.
+SaaS Revenue Copilot is publicly available under the Apache License 2.0.
+Constructive issues and pull requests are welcome through GitHub.
 
 ## Local development
 
@@ -33,6 +32,7 @@ repository with an issue and review process.
    python evals\validate_analysis_cases.py
    python evals\validate_agent_routing.py
    python evals\validate_streaming_cases.py
+python -m unittest tests.test_verification -v
    python -m evals.run_evaluation --mode fixture `
      --baseline evals\baselines\fixture_30.json
    python -m unittest discover -s tests -q
@@ -50,8 +50,14 @@ repository with an issue and review process.
 - Do not claim live MCP or PostgreSQL/pgvector deployment without operational
   evidence.
 - Add a regression test for every bug fix or state-contract change.
+- Preserve the `verification` event and do not promote a result to `verified`
+  without an independent truth comparison.
 - Do not commit `.env`, provider keys, local SQLite state, runtime audit data or
-  unpublished drafts under `drafts/`.
+  unpublished drafts under `drafts/` or private operations files under
+  `.internal/`.
+
+By submitting a contribution, you agree that it may be distributed under the
+project's Apache License 2.0.
 
 ## Pull-request evidence
 

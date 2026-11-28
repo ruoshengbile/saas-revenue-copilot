@@ -11,7 +11,7 @@ Status: complete.
 | B10.3 | Seven-class failure retrospective | Complete |
 | B10.4 | Three/ten-minute narratives and 20-question mock interview | Complete |
 | B10.5 | Chinese/English project resumes, narratives and portfolio landing page | Complete |
-| B10.6 | Open-source release decision and private release-candidate preparation | Decision complete; public release deferred |
+| B10.6 | Apache-2.0 public open-source release package | Complete |
 
 ## B10.1 technical blog
 
@@ -81,13 +81,10 @@ prior employment remain deliberately outside these project-only pages.
 
 ## B10.6 open-source decision
 
-`docs/B10_6_OPEN_SOURCE_DECISION.md` records that public release is deferred.
-The project has contribution/security guidance, a CI workflow and draft/secret/
-runtime-data ignore rules, but no license or public remote is created without
-an explicit owner decision.
-
-This is the correct status for an optional release gate: not published, not
-claimed as published, and prepared for review.
+`docs/B10_6_OPEN_SOURCE_DECISION.md` records the selected Apache-2.0 public
+release. The repository includes contribution and security guidance, Code of
+Conduct, issue/PR templates, CI, citation metadata, release notes and
+draft/secret/runtime-data ignore rules.
 
 ## Verification baseline
 
@@ -114,9 +111,9 @@ Enterprise contribution: -29,446, 98.1% coverage
 ## Explicit boundaries
 
 - No dataset regeneration was required for B10.
-- The technical blog is unpublished.
+- The technical blog remains an unpublished draft under `drafts/`.
 - No production MCP server is enabled.
 - No live PostgreSQL/pgvector deployment is claimed.
 - Docker Compose configuration is validated, but image execution remains
   environment-dependent.
-- The repository has not been publicly released and no license has been chosen.
+- The repository is publicly released under Apache-2.0.

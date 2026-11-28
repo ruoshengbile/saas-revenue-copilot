@@ -4,6 +4,7 @@
 .idea
 .vscode
 .agents
+.internal
 drafts
 __pycache__
 *.pyc

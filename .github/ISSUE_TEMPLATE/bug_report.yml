@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a reproducible defect in the project.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include credentials, `.env` contents, private databases or
+        security vulnerabilities in a public issue. Follow SECURITY.md instead.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Include the exact command or question and minimal synthetic data needed.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Revision
+      description: Commit hash or release version.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Text2SQL
+        - Analysis
+        - Runtime verification
+        - API streaming
+        - Streamlit UI
+        - Authentication or access control
+        - Evaluation
+        - Deployment
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Remove secrets and personal data before posting.
+      render: shell

@@ -143,10 +143,9 @@ If release is selected:
 Acceptance: a fresh clone can run the test suite and start locally without
 relying on existing caches.
 
-Status: decision complete; public release deferred. Deliverable:
-`docs/B10_6_OPEN_SOURCE_DECISION.md`. Contribution and security guidance, CI
-and release-candidate hygiene are prepared without selecting a license or
-creating a public remote.
+Status: complete. Public release selected under Apache-2.0. Deliverable:
+`docs/B10_6_OPEN_SOURCE_DECISION.md`. Contribution, security, conduct, CI,
+issue/PR templates and release metadata are included in the public repository.
 
 ## Boundaries
 
