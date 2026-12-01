@@ -17,7 +17,7 @@ this repository are controlled experiment results, not real customer claims.
 | Area | Verified result |
 |---|---|
 | Text2SQL | 30/30 Gold Questions with semantic result match |
-| Unit and integration tests | 135/135 |
+| Unit and integration tests | 136/136 |
 | Analysis cases | 5/5 |
 | Routing cases | 6/6 |
 | Streaming cases | 6/6 |

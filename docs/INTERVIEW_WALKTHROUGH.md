@@ -57,7 +57,7 @@ State:
 
 - 30 Gold questions;
 - semantic result matching;
-- 135 automated tests;
+- 136 automated tests;
 - runtime contract verification for SQL and analysis evidence;
 - ordered multi-analysis, regional anomaly scan, registered data sources and
   optional pgvector retrieval contracts;

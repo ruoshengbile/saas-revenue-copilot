@@ -31,7 +31,7 @@
 - 建立生产意识与评测闭环：通过 Bearer 身份、数据源注册表、只读 SQLite、
   TTL/LRU 缓存、Provider 重试与 Circuit Breaker 控制安全和可用性；使用
   semantic result match 作为主指标，补充 RunLedger、请求 trace、SQL audit
-  和 Human Review；累计通过 **135/135** 测试、5/5 分析、6/6 路由和 6/6
+  和 Human Review；累计通过 **136/136** 测试、5/5 分析、6/6 路由和 6/6
   流式案例。
 
 ## 技术栈

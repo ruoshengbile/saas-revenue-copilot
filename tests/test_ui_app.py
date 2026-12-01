@@ -47,6 +47,41 @@ class UiAppSmokeTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, combined)
         self.assertNotIn("ModuleNotFoundError", combined)
 
+    def test_completed_turn_renders_final_answer_immediately(self) -> None:
+        class FakeClient:
+            def __init__(self, *args, **kwargs) -> None:
+                pass
+
+            def history(self, thread_id):
+                return {"history": []}
+
+            def stream_chat(self, question, thread_id, user_id):
+                yield {
+                    "type": "route",
+                    "stage": "route_request",
+                    "data": {"route": "text2sql"},
+                }
+                yield {
+                    "type": "final",
+                    "stage": "main_agent",
+                    "data": {
+                        "status": "success",
+                        "route": "text2sql",
+                        "answer": "mrr = 181335.0",
+                    },
+                }
+
+        with patch("ui.api_client.SaasApiClient", FakeClient):
+            app = AppTest.from_file(str(APP_PATH), default_timeout=20).run()
+            app.chat_input[0].set_value(
+                "What is the MRR as of 2026-09-30?"
+            ).run()
+
+        self.assertEqual(len(app.exception), 0)
+        self.assertTrue(
+            any("mrr = 181335.0" in element.value for element in app.markdown)
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

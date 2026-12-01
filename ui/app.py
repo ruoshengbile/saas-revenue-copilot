@@ -306,6 +306,8 @@ if prompt:
             status.error("Agent request failed")
         else:
             status.success("Completed")
+        if final:
+            st.markdown(final)
         _render_events(events)
 
     st.session_state.messages.append(

@@ -93,7 +93,7 @@ Show:
 
 - 30/30 fixture Gold;
 - three controlled failure categories;
-- 135/135 tests;
+- 136/136 tests;
 - verification event and deterministic contract checks;
 - dangerous SQL guard.
 

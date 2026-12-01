@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning.
 
+## [0.1.1] - 2026-12-01
+
+### Fixed
+
+- Render the final agent answer immediately after a Streamlit chat turn instead
+  of waiting for a page rerun.
+
+### Added
+
+- UI regression test that verifies the completed turn displays its final answer.
+
+### Verification
+
+- 136/136 unit and integration tests.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

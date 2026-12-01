@@ -20,7 +20,7 @@ Choose the most relevant 5-6 bullets.
 - Added a deterministic runtime verifier for SQL formula/shape contracts,
   forecast continuity, anomaly evidence and attribution reconciliation, while
   reserving `verified` for independent truth comparisons.
-- Established semantic-first evaluation with 135/135 automated tests, 5/5
+- Established semantic-first evaluation with 136/136 automated tests, 5/5
   analysis, 6/6 routing, 6/6 streaming, RunLedger, traces, SQL audit and Human
   Review.
 

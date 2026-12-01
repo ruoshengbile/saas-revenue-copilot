@@ -181,7 +181,7 @@ def create_app(
 
     application = FastAPI(
         title="SaaS Revenue Copilot",
-        version="0.9.0",
+        version="0.1.1",
         lifespan=lifespan,
     )
 
