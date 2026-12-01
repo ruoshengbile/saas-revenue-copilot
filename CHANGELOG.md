@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 semantic versioning.
 
+## [0.1.2] - 2026-12-01
+
+### Fixed
+
+- Assign unique, stable Streamlit keys to Plotly charts rendered for stored and
+  live chat turns.
+- Prevent `StreamlitDuplicateElementId` when multiple turns display charts with
+  the same parameters.
+
+### Added
+
+- Regression test covering two repeated analysis turns with identical chart data.
+
+### Verification
+
+- 137/137 unit and integration tests.
+
 ## [0.1.1] - 2026-12-01
 
 ### Fixed

@@ -89,5 +89,5 @@ contract failure   -> verification=inconsistent; evidence remains visible
 30 Gold questions
 4 analysis workflows
 2 registered data sources
-136 automated tests
+137 automated tests
 ```

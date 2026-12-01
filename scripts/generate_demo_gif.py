@@ -126,7 +126,7 @@ def _quality_frame() -> Image.Image:
         "Runtime verification · semantic evaluation · safety · tracing",
     )
     checks = [
-        ("136/136", "unit and integration tests"),
+        ("137/137", "unit and integration tests"),
         ("30/30", "fixture Gold semantic match"),
         ("5/5", "analysis cases"),
         ("6/6", "routing cases"),

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, cite the repository using this metadata."
 title: "SaaS Revenue & Retention Copilot"
 type: software
-version: 0.1.1
+version: 0.1.2
 date-released: 2026-12-01
 license: Apache-2.0
 repository-code: "https://github.com/ruoshengbile/saas-revenue-copilot"

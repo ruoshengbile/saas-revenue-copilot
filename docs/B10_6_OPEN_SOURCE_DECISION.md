@@ -71,7 +71,7 @@ python -m pip check
 - Enable private vulnerability reporting.
 - Confirm the CI workflow succeeds on the public repository.
 - Add repository description and topics.
-- Create the `v0.1.1` release from `docs/RELEASE_NOTES_v0.1.1.md`.
+- Create the `v0.1.2` release from `docs/RELEASE_NOTES_v0.1.2.md`.
 
 ## Explicit non-claims
 

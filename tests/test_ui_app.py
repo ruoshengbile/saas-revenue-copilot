@@ -82,6 +82,56 @@ class UiAppSmokeTest(unittest.TestCase):
             any("mrr = 181335.0" in element.value for element in app.markdown)
         )
 
+    def test_repeated_analysis_charts_receive_unique_keys(self) -> None:
+        class FakeClient:
+            def __init__(self, *args, **kwargs) -> None:
+                pass
+
+            def history(self, thread_id):
+                return {"history": []}
+
+            def stream_chat(self, question, thread_id, user_id):
+                yield {
+                    "type": "route",
+                    "stage": "route_request",
+                    "data": {"route": "data_analysis"},
+                }
+                yield {
+                    "type": "analysis",
+                    "stage": "data_analysis",
+                    "data": {
+                        "action": "forecast",
+                        "method": "moving_average_6",
+                        "forecast": [
+                            {"period": "2026-10", "value": 213019.83},
+                            {"period": "2026-11", "value": 213019.83},
+                            {"period": "2026-12", "value": 213019.83},
+                        ],
+                    },
+                }
+                yield {
+                    "type": "final",
+                    "stage": "main_agent",
+                    "turn_id": "same-analysis-shape",
+                    "data": {
+                        "status": "success",
+                        "route": "data_analysis",
+                        "answer": "Forecast complete.",
+                    },
+                }
+
+        with patch("ui.api_client.SaasApiClient", FakeClient):
+            app = AppTest.from_file(str(APP_PATH), default_timeout=20).run()
+            app.chat_input[0].set_value(
+                "Forecast MRR for the next 3 months."
+            ).run()
+            app.chat_input[0].set_value(
+                "Forecast MRR for the next 3 months."
+            ).run()
+
+        self.assertEqual(len(app.exception), 0)
+        self.assertEqual(len(app.get("plotly_chart")), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

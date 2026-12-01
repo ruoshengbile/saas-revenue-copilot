@@ -76,7 +76,11 @@ def _event_summary(event: dict[str, Any]) -> str:
     return f"{event_type}: {stage}"
 
 
-def _render_events(events: list[dict[str, Any]]) -> None:
+def _render_events(
+    events: list[dict[str, Any]],
+    *,
+    key_prefix: str,
+) -> None:
     """Render agent evidence and its best available chart."""
     if not events:
         return
@@ -111,16 +115,23 @@ def _render_events(events: list[dict[str, Any]]) -> None:
             else:
                 st.markdown(f"- {_event_summary(event)}")
 
-    for figure in figures_from_events(events):
-        st.plotly_chart(figure, width="stretch")
+    for index, figure in enumerate(figures_from_events(events)):
+        st.plotly_chart(
+            figure,
+            width="stretch",
+            key=f"{key_prefix}-plot-{index}",
+        )
 
 
-def _render_message(message: dict[str, Any]) -> None:
+def _render_message(message: dict[str, Any], key_prefix: str) -> None:
     """Render one user or assistant chat message."""
     role = message["role"]
     with st.chat_message(role):
         st.markdown(message.get("content", ""))
-        _render_events(message.get("events", []))
+        _render_events(
+            message.get("events", []),
+            key_prefix=key_prefix,
+        )
 
 
 def _restore_history(client: SaasApiClient, thread_id: str) -> None:
@@ -262,8 +273,8 @@ st.caption(
     "with traceable agent evidence."
 )
 
-for stored_message in st.session_state.messages:
-    _render_message(stored_message)
+for message_index, stored_message in enumerate(st.session_state.messages):
+    _render_message(stored_message, f"stored-message-{message_index}")
 
 prompt = st.chat_input("Ask about MRR, churn or revenue drivers...")
 if prompt:
@@ -308,7 +319,12 @@ if prompt:
             status.success("Completed")
         if final:
             st.markdown(final)
-        _render_events(events)
+        turn_id = (
+            final_event.get("turn_id", "")
+            if final_event
+            else f"{st.session_state.thread_id}-{len(st.session_state.messages)}"
+        )
+        _render_events(events, key_prefix=f"live-turn-{turn_id}")
 
     st.session_state.messages.append(
         {
